@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, Atom, BookOpenText, Calculator, FlaskConical, Leaf, MapPin, MessageCircle } from 'lucide-react';
 
 import { HeroSection } from '@/components/sections/hero-section';
 import { OutcomesSection } from '@/components/sections/outcomes-section';
@@ -28,6 +28,43 @@ export default function HomePage() {
       <HeroSection />
       <ServicesOverview />
       <OutcomesSection />
+
+      <section className="border-y border-gray-100 bg-[#fafafa] py-16 md:py-24">
+        <Container>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-3xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff611a]">Branş Fabrika</p>
+              <h2 className="mt-3 text-3xl font-semibold leading-tight text-[#0b0b0b] md:text-4xl">İhtiyacına uygun branşta özel ders</h2>
+              <p className="mt-4 text-base leading-relaxed text-gray-600">Matematikten biyolojiye, seviyene ve hedefine göre birebir ders desteği için bilgi al.</p>
+            </div>
+            <Button href="/brans-fabrika" variant="secondary" className="w-full gap-2 sm:w-auto">
+              Branş Fabrika’yı İncele <ArrowRight className="h-4 w-4" />
+            </Button>
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              { name: 'Matematik', icon: Calculator },
+              { name: 'Fizik', icon: Atom },
+              { name: 'Türkçe', icon: BookOpenText },
+              { name: 'Kimya', icon: FlaskConical },
+              { name: 'Biyoloji', icon: Leaf }
+            ].map(({ name, icon: Icon }, index) => (
+              <MotionReveal key={name} delay={index * 0.035}>
+                <a
+                  href={`${contactInfo.whatsappHref}?text=${encodeURIComponent(`Merhaba, ${name} özel dersi hakkında bilgi almak istiyorum.`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-full flex-col rounded-lg border border-gray-200 bg-white p-5 transition hover:-translate-y-1 hover:border-[#ff611a]/60 hover:shadow-[0_18px_36px_rgba(255,97,26,0.1)]"
+                >
+                  <Icon className="h-6 w-6 text-[#ff611a]" />
+                  <h3 className="mt-4 font-semibold text-[#0b0b0b]">{name}</h3>
+                  <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#ff611a]">WhatsApp’tan bilgi al <MessageCircle className="h-4 w-4" /></span>
+                </a>
+              </MotionReveal>
+            ))}
+          </div>
+        </Container>
+      </section>
 
       <section className="bg-white py-16 md:py-24">
         <Container>
