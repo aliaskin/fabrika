@@ -4,7 +4,6 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 import { Container } from '@/components/shared/container';
 import { MotionReveal } from '@/components/shared/motion-reveal';
-import { Button } from '@/components/ui/button';
 import { contactInfo, services } from '@/data/site-content';
 
 export const metadata: Metadata = {
@@ -102,7 +101,7 @@ export default function ServicesPage() {
                           {detail.details.map((item) => <li key={item} className="flex gap-2 rounded-lg border border-gray-200 p-3 text-sm text-gray-700"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ff611a]" /><span>{item}</span></li>)}
                         </ul>
                         <p className="mt-5 text-sm leading-relaxed text-gray-600">{service.description} Süreç, öğrencinin mevcut durumu ve hedefleri görüşülerek kişiye uygun şekilde planlanır.</p>
-                        <Button href={`${contactInfo.whatsappHref}?text=${encodeURIComponent(`Merhaba, ${service.title} hizmeti hakkında bilgi almak istiyorum.`)}`} className="mt-5 w-full sm:w-auto" target="_blank" rel="noreferrer">WhatsApp’tan Bilgi Al</Button>
+                        <a href={`${contactInfo.whatsappHref}?text=${encodeURIComponent(`Merhaba, ${service.title} hizmeti hakkında bilgi almak istiyorum.`)}`} target="_blank" rel="noreferrer" className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-full bg-[#ff611a] px-6 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#e95112] sm:w-auto">WhatsApp’tan Bilgi Al</a>
                       </div>
                     </div>
                   </article>
