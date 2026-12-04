@@ -59,6 +59,7 @@ export const navigation: NavItem[] = [
   { label: 'Programlar', href: '/programlar' },
   { label: 'Hizmetler', href: '/hizmetler' },
   { label: 'Branş Fabrika', href: '/brans-fabrika' },
+  { label: 'Maarif Modeli', href: '/maarif-modeli' },
   { label: 'Kazananlarımız', href: '/kazananlarimiz' },
   { label: 'Yayınlarımız', href: '/yayinlar' },
   { label: 'İletişim', href: '/iletisim' }
