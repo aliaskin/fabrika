@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ChevronDown, LayoutDashboard, LogIn, Menu, PhoneCall, UserCircle } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogIn, Menu, PhoneCall, Sparkles, UserCircle } from 'lucide-react';
 
 import { BrandMark } from '@/components/shared/brand-mark';
 import { Container } from '@/components/shared/container';
@@ -48,6 +48,13 @@ export function SiteHeader() {
             ]
           : navigation;
   const navItems = role === 'teacher' || role === 'student' || (role === 'admin' && isPanelPath) ? panelNavItems : navigation;
+  const isPublicNavigation = !role || !isPanelPath;
+  const primaryDesktopItems = isPublicNavigation
+    ? navItems.filter((item) => ['/', '/programlar', '/hizmetler', '/brans-fabrika'].includes(item.href))
+    : navItems;
+  const moreDesktopItems = isPublicNavigation
+    ? navItems.filter((item) => !['/', '/programlar', '/hizmetler', '/brans-fabrika'].includes(item.href))
+    : [];
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 16);
@@ -70,27 +77,31 @@ export function SiteHeader() {
         <Container size="wide">
           <div
             className={cn(
-              'flex items-center gap-2 rounded-2xl border px-3 py-3 transition-all duration-300 md:px-4 backdrop-blur-xl',
+              'flex items-center gap-2 rounded-[1.4rem] border px-3 py-2.5 transition-all duration-300 md:px-4 backdrop-blur-xl',
               isScrolled
-                ? 'border-[#ff611a]/20 bg-white/90 shadow-[0_10px_40px_rgba(0,0,0,0.08)] ring-1 ring-black/5'
-                : 'border-transparent bg-white/60'
+                ? 'border-[#ff611a]/20 bg-white/95 shadow-[0_14px_40px_rgba(15,23,42,0.12)] ring-1 ring-black/5'
+                : 'border-white/70 bg-white/75 shadow-[0_8px_30px_rgba(15,23,42,0.04)]'
             )}
           >
-            <BrandMark className="w-[148px] shrink-0 xl:w-[170px]" href={role === 'teacher' || role === 'student' ? panelHref : '/'} />
+            <BrandMark className="w-[138px] shrink-0 lg:w-[150px] xl:w-[164px]" href={role === 'teacher' || role === 'student' ? panelHref : '/'} />
 
-            <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 md:flex">
-              {navItems.map((item) => {
+            <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
+              <div className="flex items-center rounded-full border border-gray-200/80 bg-[#fafafa] p-1 shadow-inner shadow-black/[0.02]">
+              {primaryDesktopItems.map((item) => {
                 const active = pathname === item.href || item.children?.some((child) => child.href === pathname);
                 return (
                   <div key={item.href} className="group relative">
                     <Link
                       href={item.href}
-                      className="relative inline-flex items-center gap-0.5 rounded-full px-1.5 py-2 text-[11px] font-medium text-gray-600 transition hover:text-black xl:px-2 xl:text-[12px] 2xl:px-3 2xl:text-sm"
+                      className={cn(
+                        'relative inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-xs font-semibold transition xl:px-3',
+                        active ? 'text-[#d94d12]' : 'text-gray-600 hover:bg-white hover:text-[#0b0b0b]'
+                      )}
                     >
                       {active ? (
                         <motion.span
                           layoutId="active-pill"
-                          className="absolute inset-0 -z-10 rounded-full bg-[#ff611a]/10 border border-[#ff611a]/20"
+                          className="absolute inset-0 -z-10 rounded-full border border-[#ff611a]/20 bg-white shadow-[0_2px_7px_rgba(15,23,42,0.08)]"
                           transition={{ type: 'spring', stiffness: 380, damping: 34 }}
                         />
                       ) : null}
@@ -121,12 +132,29 @@ export function SiteHeader() {
                   </div>
                 );
               })}
+              {moreDesktopItems.length ? (
+                <div className="group relative">
+                  <button type="button" className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-xs font-semibold transition xl:px-3', moreDesktopItems.some((item) => pathname === item.href) ? 'bg-white text-[#d94d12] shadow-[0_2px_7px_rgba(15,23,42,0.08)]' : 'text-gray-600 hover:bg-white hover:text-[#0b0b0b]')}>
+                    Keşfet <ChevronDown className="h-3.5 w-3.5 transition group-hover:rotate-180" />
+                  </button>
+                  <div className="pointer-events-none absolute right-0 top-full z-40 w-56 translate-y-1 pt-3 opacity-0 transition duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100">
+                    <div className="rounded-2xl border border-gray-200 bg-white p-2 shadow-[0_18px_45px_rgba(15,23,42,0.16)]">
+                      {moreDesktopItems.map((item) => (
+                        <Link key={item.href} href={item.href} className={cn('block rounded-xl px-3 py-2.5 text-sm font-medium transition', pathname === item.href ? 'bg-[#fff3ec] text-[#d94d12]' : 'text-gray-600 hover:bg-gray-50 hover:text-[#0b0b0b]')}>
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+              </div>
             </nav>
 
-            <div className="hidden shrink-0 items-center gap-1.5 md:flex">
+            <div className="hidden shrink-0 items-center gap-2 lg:flex">
               <Link
                 href={role ? panelHref : '/admin'}
-                className="inline-flex h-10 items-center gap-1 rounded-full border border-[#ff611a]/25 bg-white px-2.5 text-xs font-semibold text-[#ff611a] transition hover:bg-[#ff611a]/10 2xl:px-3 2xl:text-sm"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#ff611a]/25 bg-white px-3 text-xs font-semibold text-[#d94d12] transition hover:border-[#ff611a]/45 hover:bg-[#fff3ec]"
               >
                 {role ? <UserCircle className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
                 {role ? 'Panel' : 'Giriş'}
@@ -134,16 +162,19 @@ export function SiteHeader() {
               {!role ? (
                 <>
                   <Magnetic>
-                    <Button href="/iletisim" variant="primary" className="h-10 px-3 text-xs shadow-[0_10px_30px_rgba(255,97,26,0.35)] 2xl:px-5 2xl:text-sm">
-                      Ücretsiz Seviye Analizi
+                    <Button href="/iletisim" variant="primary" className="h-10 gap-1.5 px-3 text-xs shadow-[0_10px_30px_rgba(255,97,26,0.32)] xl:px-4">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span className="hidden xl:inline">Ücretsiz Seviye Analizi</span>
+                      <span className="xl:hidden">Analiz</span>
                     </Button>
                   </Magnetic>
                   <a
                     href={contactInfo.phoneHref}
-                    className="inline-flex h-10 items-center gap-1 rounded-full border border-gray-200 px-2.5 text-xs font-semibold text-gray-700 transition hover:border-[#ff611a] hover:text-[#ff611a] 2xl:px-3 2xl:text-sm"
+                    className="grid h-10 w-10 place-items-center rounded-full border border-gray-200 text-gray-700 transition hover:border-[#ff611a] hover:bg-[#fff3ec] hover:text-[#d94d12]"
+                    aria-label="Fabrika Eğitim Akademi'yi ara"
+                    title="Ara"
                   >
                     <PhoneCall className="h-4 w-4" />
-                    Ara
                   </a>
                 </>
               ) : (
@@ -159,7 +190,7 @@ export function SiteHeader() {
 
             <button
               type="button"
-              className="ml-auto grid h-10 w-10 place-items-center rounded-full border border-gray-200 text-gray-700 transition hover:border-[#ff611a]/40 hover:text-[#ff611a] md:hidden"
+              className="ml-auto grid h-10 w-10 place-items-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-sm transition hover:border-[#ff611a]/40 hover:bg-[#fff3ec] hover:text-[#d94d12] lg:hidden"
               onClick={() => setOpenMenu(true)}
               aria-label="Menüyü aç"
             >
