@@ -190,6 +190,23 @@ export const programs: ProgramItem[] = [
     result: 'Öğrencinin sadece konu öğrenmesi değil, LGS formatında doğru stratejiyle ilerlemesi hedeflenir.'
   },
   {
+    id: '10-sinif-programi',
+    title: '10. Sınıf Programı',
+    shortDescription: 'Okul dersleri korunurken TYT temeli erkenden güçlendirilir.',
+    description:
+      '10. sınıf programı, okul derslerini güçlü tutarken TYT temelini erkenden oturtmayı hedefleyen dengeli bir hazırlık sürecidir.',
+    bullets: [
+      '10. sınıf okul derslerine destek',
+      'TYT temel kazanım çalışmaları',
+      'Haftalık çalışma planı',
+      'Ders ve ödev takibi',
+      'Deneme başlangıç programı',
+      'Alan seçimine uygun yönlendirme',
+      '12. sınıfa hazırlık altyapısı'
+    ],
+    result: 'Bu program, öğrencinin YKS yılına geç kalmadan ve güçlü bir temel ile başlamasını sağlar.'
+  },
+  {
     id: '11-sinif-programi',
     title: '11. Sınıf Programı',
     shortDescription: 'Okul dersleri korunurken TYT temeli erkenden güçlendirilir.',

@@ -10,7 +10,7 @@ import { programs } from '@/data/site-content';
 export const metadata: Metadata = {
   title: 'Programlar | Fabrika Eğitim Akademi',
   description:
-    'Fabrika Eğitim Akademi’de 7. sınıf, 8. sınıf LGS, 11. sınıf, 12. sınıf YKS ve mezun programlarını inceleyin.'
+    'Fabrika Eğitim Akademi’de 7. sınıf, 8. sınıf LGS, 10. sınıf, 11. sınıf, 12. sınıf YKS ve mezun programlarını inceleyin.'
 };
 
 export default function ProgramsPage() {
