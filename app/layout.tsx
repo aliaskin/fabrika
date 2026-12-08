@@ -8,6 +8,7 @@ import { FloatingActionBar } from '@/components/layout/floating-action-bar';
 import { ScrollProgress } from '@/components/shared/scroll-progress';
 import { AdminProvider } from '@/components/admin/admin-provider';
 import { AdminToolbar } from '@/components/admin/admin-toolbar';
+import { ScholarshipPopup } from '@/components/shared/scholarship-popup';
 
 import './globals.css';
 
@@ -97,6 +98,7 @@ fbq('track', 'PageView');`}
           />
         </noscript>
         <AdminProvider>
+          <ScholarshipPopup />
           <ScrollProgress />
           <SiteHeader />
           <FloatingActionBar />
