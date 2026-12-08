@@ -202,7 +202,7 @@ export const programs: ProgramItem[] = [
       'Ders ve ödev takibi',
       'Deneme başlangıç programı',
       'Alan seçimine uygun yönlendirme',
-      '12. sınıfa hazırlık altyapısı'
+      '11. sınıfa hazırlık altyapısı'
     ],
     result: 'Bu program, öğrencinin YKS yılına geç kalmadan ve güçlü bir temel ile başlamasını sağlar.'
   },
