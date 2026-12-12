@@ -53,7 +53,7 @@ export function ScholarshipPopup() {
         <div className="px-4 pb-4 sm:px-7 sm:pb-7">
           <div className="mx-auto -mt-6 max-w-3xl text-center sm:-mt-8">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#fff3ec] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#d94d12]">
-              <CalendarDays className="h-3.5 w-3.5" /> 2 - 3 Ocak
+              <CalendarDays className="h-3.5 w-3.5" /> 16 - 17 Ocak
             </span>
             <h2 id="scholarship-popup-title" className="mt-3 text-2xl font-semibold leading-tight text-[#0b0b0b] sm:text-3xl">Tanışma ve Bursluluk Sınavı</h2>
             <p className="mt-2 text-sm leading-relaxed text-gray-600 sm:text-base">6. ve 7. sınıflar ile 9, 10 ve 11. sınıflar için bursluluk sınavı başvuruları başladı.</p>
