@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
-import { Analytics } from '@vercel/analytics/react';
+import { Analytics } from '@vercel/analytics/next';
 import { Fraunces, Plus_Jakarta_Sans, Yesteryear } from 'next/font/google';
 
 import { SiteHeader } from '@/components/layout/site-header';
