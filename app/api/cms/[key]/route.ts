@@ -5,10 +5,11 @@ import { prisma } from '@/lib/prisma';
 import { writeAuditLog } from '@/lib/audit';
 
 type Params = {
-  params: { key: string };
+  params: Promise<{ key: string }>;
 };
 
 export async function PATCH(req: Request, { params }: Params) {
+  const route = await params;
   if (!(await requireAdmin())) {
     return NextResponse.json({ message: 'Yetkisiz işlem' }, { status: 401 });
   }
@@ -20,37 +21,38 @@ export async function PATCH(req: Request, { params }: Params) {
   }
 
   const entry = await prisma.cmsEntry.upsert({
-    where: { key: params.key },
+    where: { key: route.key },
     update: { value, deleted: false },
-    create: { key: params.key, value, deleted: false }
+    create: { key: route.key, value, deleted: false }
   });
 
-  const session = getAdminSession();
+  const session = await getAdminSession();
   await writeAuditLog({
     event: 'cms_update',
     actor: session?.username,
-    meta: { key: params.key }
+    meta: { key: route.key }
   });
 
   return NextResponse.json({ ok: true, entry });
 }
 
 export async function DELETE(_: Request, { params }: Params) {
+  const route = await params;
   if (!(await requireAdmin())) {
     return NextResponse.json({ message: 'Yetkisiz işlem' }, { status: 401 });
   }
 
   const entry = await prisma.cmsEntry.upsert({
-    where: { key: params.key },
+    where: { key: route.key },
     update: { deleted: true },
-    create: { key: params.key, value: '', deleted: true }
+    create: { key: route.key, value: '', deleted: true }
   });
 
-  const session = getAdminSession();
+  const session = await getAdminSession();
   await writeAuditLog({
     event: 'cms_delete',
     actor: session?.username,
-    meta: { key: params.key }
+    meta: { key: route.key }
   });
 
   return NextResponse.json({ ok: true, entry });

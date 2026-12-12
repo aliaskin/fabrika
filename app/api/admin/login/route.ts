@@ -68,7 +68,7 @@ export async function POST(req: Request) {
       fullName: user.fullName,
       role: user.role
     });
-    setAdminSessionCookie(token);
+    await setAdminSessionCookie(token);
 
     await writeAuditLog({
       event: 'login_success',
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
   }
 
   const token = createAdminSession(username, 'admin');
-  setAdminSessionCookie(token);
+  await setAdminSessionCookie(token);
 
   await writeAuditLog({
     event: 'admin_login_success',

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
 
 export async function GET() {
-  const session = getAdminSession();
+  const session = await getAdminSession();
   return NextResponse.json({
     isAdmin: session?.role === 'admin',
     isTeacher: session?.role === 'teacher',

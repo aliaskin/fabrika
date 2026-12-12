@@ -1,8 +1,8 @@
 import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 
-function getRequestMeta() {
-  const h = headers();
+async function getRequestMeta() {
+  const h = await headers();
   return {
     ip: h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
     userAgent: h.get('user-agent') ?? null
@@ -10,7 +10,7 @@ function getRequestMeta() {
 }
 
 export async function isRateLimited(event: string, limit: number, minutes: number) {
-  const { ip } = getRequestMeta();
+  const { ip } = await getRequestMeta();
   if (!ip) return false;
   try {
     const count = await prisma.auditLog.count({
@@ -31,7 +31,7 @@ export async function writeAuditLog({
   actor?: string | null;
   meta?: Record<string, unknown> | null;
 }) {
-  const { ip, userAgent } = getRequestMeta();
+  const { ip, userAgent } = await getRequestMeta();
   try {
     await prisma.auditLog.create({
       data: {

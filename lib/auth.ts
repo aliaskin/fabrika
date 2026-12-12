@@ -147,8 +147,8 @@ export function createAdminSession(username: string, role: UserRole = 'admin') {
   return createSessionToken({ username, fullName: username, role });
 }
 
-export function setAdminSessionCookie(token: string) {
-  cookies().set(COOKIE_NAME, token, {
+export async function setAdminSessionCookie(token: string) {
+  (await cookies()).set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
@@ -156,29 +156,22 @@ export function setAdminSessionCookie(token: string) {
   });
 }
 
-export function clearAdminSessionCookie() {
-  cookies().delete(COOKIE_NAME);
+export async function clearAdminSessionCookie() {
+  (await cookies()).delete(COOKIE_NAME);
 }
 
-export function getSession() {
-  const token = cookies().get(COOKIE_NAME)?.value;
+export async function getSession() {
+  const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
   return verifyToken(token);
 }
 
 export const getAdminSession = getSession;
 
-export function hasRole(roles: UserRole | UserRole[], session = getSession()) {
-  if (!session) return false;
-  const allowedRoles = Array.isArray(roles) ? roles : [roles];
-  return allowedRoles.includes(session.role);
-}
-
-export const hasSessionRole = hasRole;
-
 export async function requireRole(roles: UserRole | UserRole[]): Promise<AuthContext | null> {
-  const session = getSession();
-  if (!session || !hasRole(roles, session)) return null;
+  const session = await getSession();
+  const allowedRoles = Array.isArray(roles) ? roles : [roles];
+  if (!session || !allowedRoles.includes(session.role)) return null;
 
   let user: AuthContext['user'] | null = null;
 
@@ -230,14 +223,3 @@ export function requireStudentOrAdmin() {
   return requireRole(['student', 'admin']);
 }
 
-export function isAdminSession() {
-  return hasRole('admin');
-}
-
-export function isTeacherSession() {
-  return hasRole('teacher');
-}
-
-export function isStudentSession() {
-  return hasRole('student');
-}

@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { writeAuditLog } from '@/lib/audit';
 
 type Params = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 type UpdateExamResultBody = {
@@ -26,13 +26,14 @@ function calculateNet(correct: number, wrong: number) {
 }
 
 export async function PATCH(req: Request, { params }: Params) {
+  const route = await params;
   const auth = await requireAdmin();
   if (!auth) {
     return NextResponse.json({ message: 'Bu alanı sadece admin düzenleyebilir.' }, { status: 403 });
   }
 
   const existing = await prisma.examResult.findUnique({
-    where: { id: params.id },
+    where: { id: route.id },
     include: { student: { select: { classLevel: true } } }
   });
   if (!existing) {
@@ -67,7 +68,7 @@ export async function PATCH(req: Request, { params }: Params) {
   if (typeof body.advice === 'string' || body.advice === null) data.advice = body.advice?.trim() || null;
 
   const result = await prisma.examResult.update({
-    where: { id: params.id },
+    where: { id: route.id },
     data,
     include: { student: { select: { id: true, fullName: true, username: true, classLevel: true } } }
   });
@@ -82,16 +83,17 @@ export async function PATCH(req: Request, { params }: Params) {
 }
 
 export async function DELETE(_: Request, { params }: Params) {
+  const route = await params;
   const auth = await requireAdmin();
   if (!auth) {
     return NextResponse.json({ message: 'Bu alanı sadece admin düzenleyebilir.' }, { status: 403 });
   }
 
-  await prisma.examResult.delete({ where: { id: params.id } });
+  await prisma.examResult.delete({ where: { id: route.id } });
   await writeAuditLog({
     event: 'admin_exam_result_delete',
     actor: auth.user.username,
-    meta: { role: auth.user.role, examResultId: params.id }
+    meta: { role: auth.user.role, examResultId: route.id }
   });
 
   return NextResponse.json({ ok: true });

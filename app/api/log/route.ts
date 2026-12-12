@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false }, { status: 429 });
   }
 
-  const session = getAdminSession();
+  const session = await getAdminSession();
   await writeAuditLog({
     event,
     actor: session?.username ?? (typeof actor === 'string' && VISITOR_ID.test(actor) ? actor : null),

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 // Admin, öğretmen ve öğrenci panelleri geçici olarak kapalı.
 // Panelleri yeniden açmak için bu dosyayı silmek (ve "Giriş" bağlantılarını geri eklemek) yeterli.
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Herkese açık sayfaların kullandığı okumalar açık kalır.

@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { writeAuditLog } from '@/lib/audit';
 
 type Params = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 type UpdateUserBody = {
@@ -21,6 +21,7 @@ type UpdateUserBody = {
 const roles = ['admin', 'teacher', 'student'] as const;
 
 export async function PATCH(req: Request, { params }: Params) {
+  const route = await params;
   const auth = await requireAdmin();
   if (!auth) {
     return NextResponse.json({ message: 'Bu alanı sadece admin düzenleyebilir.' }, { status: 403 });
@@ -58,7 +59,7 @@ export async function PATCH(req: Request, { params }: Params) {
 
   try {
     const user = await prisma.userAccount.update({
-      where: { id: params.id },
+      where: { id: route.id },
       data,
       select: {
         id: true,
@@ -86,13 +87,14 @@ export async function PATCH(req: Request, { params }: Params) {
 }
 
 export async function DELETE(_: Request, { params }: Params) {
+  const route = await params;
   const auth = await requireAdmin();
   if (!auth) {
     return NextResponse.json({ message: 'Bu alanı sadece admin düzenleyebilir.' }, { status: 403 });
   }
 
   const user = await prisma.userAccount.update({
-    where: { id: params.id },
+    where: { id: route.id },
     data: { isActive: false },
     select: { username: true, role: true }
   });

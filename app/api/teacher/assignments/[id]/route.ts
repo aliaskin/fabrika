@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { writeAuditLog } from '@/lib/audit';
 
 type Params = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 type UpdateBody = {
@@ -14,13 +14,14 @@ type UpdateBody = {
 };
 
 export async function PATCH(req: Request, { params }: Params) {
+  const route = await params;
   const auth = await requireTeacherOrAdmin();
   if (!auth) {
     return NextResponse.json({ message: 'Bu alanı sadece öğretmen veya admin düzenleyebilir.' }, { status: 403 });
   }
 
   const record = await prisma.studentAssignment.findUnique({
-    where: { id: params.id },
+    where: { id: route.id },
     include: { assignment: { select: { id: true, teacherId: true, title: true } } }
   });
 
@@ -44,7 +45,7 @@ export async function PATCH(req: Request, { params }: Params) {
   if (body.status === 'completed' || body.status === 'checked') data.completedAt = record.completedAt ?? new Date();
 
   const updated = await prisma.studentAssignment.update({
-    where: { id: params.id },
+    where: { id: route.id },
     data,
     include: {
       student: { select: { id: true, fullName: true, username: true } },

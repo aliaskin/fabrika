@@ -7,7 +7,7 @@ import { ArrowRight, CalendarDays, X } from 'lucide-react';
 
 export function ScholarshipPopup() {
   const [isOpen, setIsOpen] = useState(false);
-  const isSignupPage = usePathname() === '/bursluluk';
+  const isSignupPage = ['/bursluluk', '/kvkk'].includes(usePathname());
 
   useEffect(() => {
     if (isSignupPage) return;

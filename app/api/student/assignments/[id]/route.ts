@@ -11,7 +11,8 @@ type UpdateAssignmentBody = {
   feedback?: string;
 };
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const route = await params;
   const session = (await requireRole(['admin', 'teacher', 'student']))?.session;
   if (!session) {
     return NextResponse.json({ message: 'Giriş gerekli.' }, { status: 401 });
@@ -19,7 +20,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   const body = (await req.json().catch(() => ({}))) as UpdateAssignmentBody;
   const assignment = await prisma.studentAssignment.findUnique({
-    where: { id: params.id },
+    where: { id: route.id },
     include: {
       student: { select: { username: true } },
       assignment: { select: { teacher: { select: { username: true } } } }
@@ -51,7 +52,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 
   const updated = await prisma.studentAssignment.update({
-    where: { id: params.id },
+    where: { id: route.id },
     data,
     include: {
       student: { select: { fullName: true, username: true } },

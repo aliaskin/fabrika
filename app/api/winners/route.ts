@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     }
   });
 
-  const session = getAdminSession();
+  const session = await getAdminSession();
   await writeAuditLog({
     event: 'winner_create',
     actor: session?.username,

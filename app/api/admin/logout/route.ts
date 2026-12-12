@@ -4,8 +4,8 @@ import { clearAdminSessionCookie, getAdminSession } from '@/lib/auth';
 import { writeAuditLog } from '@/lib/audit';
 
 export async function POST() {
-  const session = getAdminSession();
-  clearAdminSessionCookie();
+  const session = await getAdminSession();
+  await clearAdminSessionCookie();
 
   await writeAuditLog({
     event: 'admin_logout',

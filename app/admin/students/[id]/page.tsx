@@ -5,12 +5,13 @@ import { FileText } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
-export default async function AdminStudentDetailPage({ params }: { params: { id: string } }) {
+export default async function AdminStudentDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const route = await params;
   const auth = await requireAdmin();
   if (!auth) redirect('/admin');
 
   const student = await prisma.userAccount.findFirst({
-    where: { id: params.id, role: 'student' },
+    where: { id: route.id, role: 'student' },
     include: {
       studentAssignments: {
         orderBy: { createdAt: 'desc' },

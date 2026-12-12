@@ -109,6 +109,13 @@ export function ScholarshipForm() {
         Notlar (isteğe bağlı)
         <textarea name={fields.notes} rows={3} className={`${inputClass} h-auto py-2`} />
       </label>
+      <label className="flex items-start gap-3 text-sm text-gray-700">
+        <input type="checkbox" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#ff611a]" />
+        <span>
+          <a href="/kvkk" target="_blank" rel="noreferrer" className="font-semibold text-[#d94d12] underline">KVKK Aydınlatma Metni</a>
+          ’ni okudum. Öğrencinin velisiyim veya velimin bilgisi ve onayı ile başvuruyorum.
+        </span>
+      </label>
       {error && <p role="alert" className="text-sm font-medium text-red-600">{error}</p>}
       <button type="submit" disabled={status === 'sending'} className="h-12 w-full rounded-full bg-[#ff611a] text-sm font-semibold text-white disabled:opacity-60">
         {status === 'sending' ? 'Gönderiliyor…' : 'Kaydı Tamamla'}
