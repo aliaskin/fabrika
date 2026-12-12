@@ -2,11 +2,6 @@
 
 import { FormEvent, useRef, useState } from 'react';
 
-// Kayıtlar mevcut Google Form'a yazılır; entry numaraları formdaki sorulara aittir.
-// Formda soru silinip yeniden eklenirse bu numaralar da güncellenmelidir.
-const formUrl =
-  'https://docs.google.com/forms/d/e/1FAIpQLSd-tEmFSC9HhwiwznvGz7-Zvvco3hU2j_tpgurmLeVis8tSpA/formResponse';
-
 const sessions = ['Cumartesi I. Oturum 10.00', 'Cumartesi II. Oturum 14.30', 'Pazar I. Oturum 10.00', 'Pazar II. Oturum 14.30'];
 const grades = ['6. Sınıf', '7. Sınıf', '9. Sınıf', '10. Sınıf', '11. Sınıf'];
 
@@ -48,13 +43,12 @@ export function ScholarshipForm() {
     setError('');
     setStatus('sending');
 
-    try {
-      // no-cors: Google yanıtı okunamaz, yalnızca ağ hataları yakalanır.
-      await fetch(formUrl, { method: 'POST', mode: 'no-cors', body: data });
-    } catch {
+    // Sunucu yalnızca Google Form kaydı kabul ettiyse başarılı döner.
+    const response = await fetch('/api/bursluluk', { method: 'POST', body: data }).catch(() => null);
+    if (!response?.ok) {
       locked.current = false;
       setStatus('idle');
-      setError('Kayıt gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.');
+      setError('Kayıt gönderilemedi. Lütfen tekrar deneyin veya 0535 689 98 76 numarasından bize ulaşın.');
       return;
     }
 
