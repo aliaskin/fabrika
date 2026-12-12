@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
+import { Analytics } from '@vercel/analytics/react';
 import { Fraunces, Plus_Jakarta_Sans, Yesteryear } from 'next/font/google';
 
 import { SiteHeader } from '@/components/layout/site-header';
@@ -106,6 +107,7 @@ fbq('track', 'PageView');`}
           <SiteFooter />
           <AdminToolbar />
         </AdminProvider>
+        <Analytics />
       </body>
     </html>
   );
