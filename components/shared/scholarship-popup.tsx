@@ -1,19 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarDays, ExternalLink, X } from 'lucide-react';
-
-const registrationUrl =
-  'https://docs.google.com/forms/d/e/1FAIpQLSd-tEmFSC9HhwiwznvGz7-Zvvco3hU2j_tpgurmLeVis8tSpA/viewform?usp=publish-editor';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ArrowRight, CalendarDays, X } from 'lucide-react';
 
 export function ScholarshipPopup() {
   const [isOpen, setIsOpen] = useState(false);
+  const isSignupPage = usePathname() === '/bursluluk';
 
   useEffect(() => {
+    if (isSignupPage) return;
     if (window.sessionStorage.getItem('scholarship-popup-closed') !== 'true') {
       setIsOpen(true);
     }
-  }, []);
+  }, [isSignupPage]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -67,9 +68,9 @@ export function ScholarshipPopup() {
         </div>
 
         <div className="sticky bottom-0 z-10 flex flex-col items-center border-t border-gray-100 bg-white/95 px-4 pb-4 pt-3 backdrop-blur sm:px-7 sm:pb-5">
-          <a href={registrationUrl} target="_blank" rel="noreferrer" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#ff611a] px-7 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(255,97,26,0.32)] transition hover:-translate-y-0.5 hover:bg-[#e95112] sm:w-auto sm:min-w-[260px]">
-            Hemen Kayıt Ol <ExternalLink className="h-4 w-4" />
-          </a>
+          <Link href="/bursluluk" onClick={closePopup} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#ff611a] px-7 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(255,97,26,0.32)] transition hover:-translate-y-0.5 hover:bg-[#e95112] sm:w-auto sm:min-w-[260px]">
+            Hemen Kayıt Ol <ArrowRight className="h-4 w-4" />
+          </Link>
           <button type="button" onClick={closePopup} className="mt-2 text-xs font-medium text-gray-500 underline-offset-4 transition hover:text-[#d94d12] hover:underline">Daha sonra görüntüle</button>
         </div>
       </div>
