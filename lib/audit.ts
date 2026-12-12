@@ -9,6 +9,19 @@ function getRequestMeta() {
   };
 }
 
+export async function isRateLimited(event: string, limit: number, minutes: number) {
+  const { ip } = getRequestMeta();
+  if (!ip) return false;
+  try {
+    const count = await prisma.auditLog.count({
+      where: { event, ip, createdAt: { gte: new Date(Date.now() - minutes * 60_000) } }
+    });
+    return count >= limit;
+  } catch {
+    return false;
+  }
+}
+
 export async function writeAuditLog({
   event,
   actor,

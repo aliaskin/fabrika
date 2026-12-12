@@ -9,7 +9,7 @@ import {
   setAdminSessionCookie,
   verifyPassword
 } from '@/lib/auth';
-import { writeAuditLog } from '@/lib/audit';
+import { isRateLimited, writeAuditLog } from '@/lib/audit';
 import { prisma } from '@/lib/prisma';
 
 export async function POST(req: Request) {
@@ -28,18 +28,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, message: 'Kullanıcı adı/e-posta ve şifre zorunludur.' }, { status: 400 });
   }
 
-  const user = await findUserForLogin(username);
+  // Kaba kuvvet koruması: aynı IP'den 15 dakikada en fazla 10 hatalı deneme.
+  if (await isRateLimited('admin_login_failed', 10, 15)) {
+    return NextResponse.json({ ok: false, message: 'Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.' }, { status: 429 });
+  }
+
+  const user = await findUserForLogin(username).catch(() => null);
 
   if (user) {
-    if (!user.isActive) {
-      await writeAuditLog({
-        event: 'admin_login_failed',
-        actor: username,
-        meta: { reason: 'inactive_user', role: user.role }
-      });
-      return NextResponse.json({ ok: false, message: 'Bu kullanıcı hesabı pasif durumda.' }, { status: 403 });
-    }
-
     const passwordOk = await verifyPassword(password, user.passwordHash);
     if (!passwordOk) {
       await writeAuditLog({
@@ -48,6 +44,15 @@ export async function POST(req: Request) {
         meta: { reason: 'invalid_credentials' }
       });
       return NextResponse.json({ ok: false, message: 'Kullanıcı adı/e-posta veya şifre hatalı.' }, { status: 401 });
+    }
+
+    if (!user.isActive) {
+      await writeAuditLog({
+        event: 'admin_login_failed',
+        actor: username,
+        meta: { reason: 'inactive_user', role: user.role }
+      });
+      return NextResponse.json({ ok: false, message: 'Bu kullanıcı hesabı pasif durumda.' }, { status: 403 });
     }
 
     if (user.passwordHash === password) {

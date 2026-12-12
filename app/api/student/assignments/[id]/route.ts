@@ -2,7 +2,7 @@
 
 import { NextResponse } from 'next/server';
 
-import { getAdminSession, hasSessionRole } from '@/lib/auth';
+import { requireRole } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { writeAuditLog } from '@/lib/audit';
 
@@ -12,7 +12,7 @@ type UpdateAssignmentBody = {
 };
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const session = getAdminSession();
+  const session = (await requireRole(['admin', 'teacher', 'student']))?.session;
   if (!session) {
     return NextResponse.json({ message: 'Giriş gerekli.' }, { status: 401 });
   }
@@ -32,7 +32,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   const isOwnerStudent = session.role === 'student' && assignment.student.username === session.username;
   const isOwnerTeacher = session.role === 'teacher' && assignment.assignment.teacher.username === session.username;
-  const isAdmin = hasSessionRole('admin');
+  const isAdmin = session.role === 'admin';
 
   if (!isOwnerStudent && !isOwnerTeacher && !isAdmin) {
     return NextResponse.json({ message: 'Bu ödevi güncelleme yetkin yok.' }, { status: 403 });

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { hasSessionRole } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
 export async function GET() {
@@ -19,7 +19,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  if (!hasSessionRole('admin')) {
+  if (!(await requireAdmin())) {
     return NextResponse.json({ message: 'Bu alanı sadece admin düzenleyebilir.' }, { status: 403 });
   }
 

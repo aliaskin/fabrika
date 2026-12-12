@@ -1,47 +1,39 @@
 import { NextResponse } from 'next/server';
-import { writeAuditLog } from '@/lib/audit';
+
+import { isRateLimited, writeAuditLog } from '@/lib/audit';
 import { getAdminSession } from '@/lib/auth';
 
-export async function POST(req: Request) {
-  const body = await req
-    .json()
-    .catch(async () => {
-      const raw = await req.text().catch(() => '');
-      if (!raw) return {};
-      try {
-        return JSON.parse(raw) as Record<string, unknown>;
-      } catch {
-        return {};
-      }
-    });
-  const { event, actor, meta } = body as {
-    event?: string;
-    actor?: string;
-    meta?: Record<string, unknown>;
-  };
+// Herkese açık uç nokta: yalnızca sayfa görüntüleme olayları, sınırlı boyut ve hızda kabul edilir.
+const ALLOWED_EVENTS = ['page_view', 'page_leave'];
+const VISITOR_ID = /^[0-9a-f-]{36}$/i;
 
-  if (!event) {
-    return NextResponse.json({ message: 'event alanı zorunlu.' }, { status: 400 });
+export async function POST(req: Request) {
+  const raw = await req.text().catch(() => '');
+  let body: { event?: unknown; actor?: unknown; meta?: { pathname?: unknown } } = {};
+  try {
+    if (raw.length <= 2000) body = JSON.parse(raw) ?? {};
+  } catch {
+    body = {};
+  }
+
+  const { event, actor, meta } = body;
+  if (typeof event !== 'string' || !ALLOWED_EVENTS.includes(event)) {
+    return NextResponse.json({ message: 'Geçersiz olay.' }, { status: 400 });
+  }
+
+  if (await isRateLimited(event, 60, 1)) {
+    return NextResponse.json({ ok: false }, { status: 429 });
   }
 
   const session = getAdminSession();
-  const safeActor = actor ?? session?.username ?? null;
-  const safeMeta = {
-    ...(meta ?? {}),
-    role: session?.role ?? null
-  };
-
-  try {
-    await writeAuditLog({
-      event,
-      actor: safeActor,
-      meta: safeMeta
-    });
-  } catch (err) {
-    console.error('LOG ERROR:', err);
-    // hata olsa bile endpoint patlamasın
-    return NextResponse.json({ ok: false, warning: 'log kaydedilemedi' });
-  }
+  await writeAuditLog({
+    event,
+    actor: session?.username ?? (typeof actor === 'string' && VISITOR_ID.test(actor) ? actor : null),
+    meta: {
+      pathname: typeof meta?.pathname === 'string' ? meta.pathname.slice(0, 200) : null,
+      role: session?.role ?? null
+    }
+  });
 
   return NextResponse.json({ ok: true });
 }

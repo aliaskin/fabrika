@@ -84,9 +84,6 @@ export function MobileMenu({ open, onClose, navItems }: MobileMenuProps) {
               <Button href="/iletisim" size="lg" className="w-full gap-2" onClick={onClose}>
                 <Sparkles className="h-4 w-4" /> Ücretsiz Seviye Analizi
               </Button>
-              <Button href="/admin" variant="secondary" size="lg" className="mt-3 w-full" onClick={onClose}>
-                Giriş / Panel
-              </Button>
             </div>
           </motion.div>
         </motion.div>

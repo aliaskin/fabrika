@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getAdminSession, isAdminSession } from '@/lib/auth';
+import { getAdminSession, requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { writeAuditLog } from '@/lib/audit';
 
@@ -9,7 +9,7 @@ type Params = {
 };
 
 export async function PATCH(req: Request, { params }: Params) {
-  if (!isAdminSession()) {
+  if (!(await requireAdmin())) {
     return NextResponse.json({ message: 'Yetkisiz işlem' }, { status: 401 });
   }
 
@@ -39,7 +39,7 @@ export async function PATCH(req: Request, { params }: Params) {
 }
 
 export async function DELETE(_: Request, { params }: Params) {
-  if (!isAdminSession()) {
+  if (!(await requireAdmin())) {
     return NextResponse.json({ message: 'Yetkisiz işlem' }, { status: 401 });
   }
 

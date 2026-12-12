@@ -152,13 +152,15 @@ export function SiteHeader() {
             </nav>
 
             <div className="hidden shrink-0 items-center gap-2 lg:flex">
+              {role ? (
               <Link
-                href={role ? panelHref : '/admin'}
+                href={panelHref}
                 className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#ff611a]/25 bg-white px-3 text-xs font-semibold text-[#d94d12] transition hover:border-[#ff611a]/45 hover:bg-[#fff3ec]"
               >
                 {role ? <UserCircle className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
                 {role ? 'Panel' : 'Giriş'}
               </Link>
+              ) : null}
               {!role ? (
                 <>
                   <Magnetic>

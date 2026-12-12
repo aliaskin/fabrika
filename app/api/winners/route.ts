@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getAdminSession, isAdminSession } from '@/lib/auth';
+import { getAdminSession, requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { writeAuditLog } from '@/lib/audit';
 
@@ -17,7 +17,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  if (!isAdminSession()) {
+  if (!(await requireAdmin())) {
     return NextResponse.json({ message: 'Yetkisiz işlem' }, { status: 401 });
   }
 

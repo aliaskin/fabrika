@@ -29,8 +29,16 @@ export type AuthContext = {
   };
 };
 
+// Depo herkese açık olduğu için koddaki örnek değerler asla anahtar olarak kullanılmaz.
+const PUBLIC_SECRETS = ['change-this-secret-in-production', 'change-me-very-strong-secret'];
+
 function getSecret() {
-  return process.env.ADMIN_SESSION_SECRET ?? 'change-this-secret-in-production';
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  if (secret && !PUBLIC_SECRETS.includes(secret)) return secret;
+
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) throw new Error('ADMIN_SESSION_SECRET tanımlı değil.');
+  return crypto.createHash('sha256').update(`session:${databaseUrl}`).digest('hex');
 }
 
 function toBase64Url(input: string) {
@@ -73,10 +81,12 @@ function isBcryptHash(value: string) {
   return /^\$2[aby]\$\d{2}\$/.test(value);
 }
 
+// ADMIN_PASSWORD yoksa veya örnek değerse ortam değişkeniyle giriş kapalıdır (null).
 export function getAdminCredentials() {
+  const password = process.env.ADMIN_PASSWORD;
   return {
     username: process.env.ADMIN_USERNAME ?? 'admin',
-    password: process.env.ADMIN_PASSWORD ?? 'admin123'
+    password: password && password !== 'admin123' ? password : null
   };
 }
 

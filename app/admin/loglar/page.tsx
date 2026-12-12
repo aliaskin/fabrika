@@ -1,15 +1,13 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 
-import { getAdminSession, hasSessionRole } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLogsPage() {
-  const session = getAdminSession();
-  if (!session) redirect('/admin');
-  if (!hasSessionRole('admin')) redirect('/admin');
+  if (!(await requireAdmin())) redirect('/admin');
 
   const [logs, submissions] = await Promise.all([
     prisma.auditLog.findMany({
